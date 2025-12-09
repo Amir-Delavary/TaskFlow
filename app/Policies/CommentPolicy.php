@@ -5,23 +5,27 @@ namespace App\Policies;
 use App\Models\Comment;
 use App\Models\Task;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class CommentPolicy
 {
-    public function haveAccess(User $user): bool
+    public function haveAccess(User $user, Task $task): bool
     {
-        return $user->hasAnyRole(['admin', 'member']);
+        return $user->hasAnyRole(['admin', 'member']) and
+            $task->project->id == getPermissionsTeamId();
     }
 
     public function show(User $user, Comment $comment, Task $task): bool
     {
         return $user->hasAnyRole(['admin', 'member']) and
-            $task->comments()->where('id', $comment->id)->exists();
+            $task->project->id == getPermissionsTeamId() and
+            $comment->task_id === $task->id;
     }
 
-    public function changeComment(User $user, Comment $comment): bool
+    public function changeComment(User $user, Comment $comment, Task $task): bool
     {
-        return $user->comments()->where('id', $comment->id)->exists();
+        return $user->hasAnyRole(['admin', 'member']) and
+            $task->project->id == getPermissionsTeamId() and
+            $comment->task_id === $task->id and
+            $comment->user_id === $user->id;
     }
 }

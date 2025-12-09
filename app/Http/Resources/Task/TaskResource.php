@@ -22,8 +22,7 @@ class TaskResource extends JsonResource
             'status' => $this->status,
             'priority' => $this->priority,
             'deadline' => $this->deadline,
-            'completed' => $this->completed,
-            'members' => UserResource::collection($this->whenLoaded('members')),
+            'completed' => $this->completed ?? 0
         ];
     }
 }

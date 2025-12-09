@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\SetPermissionID;
+use App\Http\Middleware\SetPermissionIdParam;
 use App\Http\Requests\Project\ProjectRequest;
 use App\Http\Resources\Project\ProjectResource;
 use App\Models\Project;
@@ -13,7 +13,7 @@ class ProjectController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(SetPermissionID::class)->except('index', 'store');
+        $this->middleware(SetPermissionIdParam::class)->except('index', 'store');
     }
     public function index()
     {
@@ -43,8 +43,7 @@ class ProjectController extends Controller
     public function update(ProjectRequest $request, Project $project)
     {
         Gate::authorize('update', $project);
-        $project->name = $request->name;
-        $project->save();
+        $project->update($request->validated());
         return ProjectResource::make($project)->additional(["message" => "This project updated."]);
     }
 

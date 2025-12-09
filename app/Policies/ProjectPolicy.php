@@ -29,16 +29,15 @@ class ProjectPolicy
     {
         return $user->hasPermissionTo('viewAny member');
     }
-    public function showMember(User $user, User $member): bool
+    public function showMember(User $user,Project $project, User $member): bool
     {
         return $user->hasPermissionTo('view member') and
-            $member->projects()->where('project_id', getPermissionsTeamId())->exists();
+            $member->hasAnyRole(['member', 'admin']);
     }
-    public function removeMember(User $user, User $member): bool
+    public function removeMember(User $user, Project $project, User $member): bool
     {
         return $user->hasPermissionTo('delete member') and
-            $member->projects()->where('project_id', getPermissionsTeamId())->exists() and
-            !($member->hasAnyRole("admin", "Super Admin"));
+            $member->hasRole('member');
     }
     public function addMember(User $user, Project $project): bool
     {
@@ -47,6 +46,6 @@ class ProjectPolicy
 
     public function joinMember(User $user, Project $project): bool
     {
-        return !($user->projects()->where('project_id', $project->id)->exists());
+        return !$user->hasAnyRole(['member', 'admin']);
     }
 }

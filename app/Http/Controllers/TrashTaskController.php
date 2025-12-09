@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\SetPermissionID;
+use App\Http\Middleware\SetPermissionIdParam;
 use App\Http\Resources\Task\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
@@ -14,40 +14,34 @@ class TrashTaskController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(SetPermissionID::class);
+        $this->middleware(SetPermissionIdParam::class);
     }
 
-    public function index()
+    public function index(Project $project)
     {
         Gate::authorize('trashAccess', Task::class);
-        $project_id = request()->header('X-Project-ID');
-        $tasks = Project::findOrFail($project_id)->tasks()->onlyTrashed()->get();
+        $tasks = $project->tasks()->onlyTrashed()->get();
         return TaskResource::collection($tasks)->additional(["message" => "trashed tasks"]);
     }
 
-    public function show(int $task_id)
+    public function show(Project $project, int $task_id): TaskResource
     {
         Gate::authorize('trashAccess', Task::class);
-        $project_id = request()->header('X-Project-ID');
-        $task = Project::findOrFail($project_id)->tasks()->onlyTrashed()->findOrFail($task_id);
+        $task = $project->tasks()->onlyTrashed()->findOrFail($task_id);
         return TaskResource::make($task)->additional(["message" => "trashed task"]);
     }
 
-    public function restore(int $task_id)
+    public function restore(Project $project, int $task_id): TaskResource
     {
         Gate::authorize('trashAccess', Task::class);
-        $project_id = request()->header('X-Project-ID');
-        $project = Project::findOrFail($project_id);
         $task = $project->tasks()->onlyTrashed()->findOrFail($task_id);
         $task->restore();
         return TaskResource::make($task)->additional(["message" => "task restored"]);
     }
 
-    public function forceDelete(int $task_id)
+    public function forceDelete(Project $project, int $task_id): TaskResource
     {
         Gate::authorize('trashAccess', Task::class);
-        $project_id = request()->header('X-Project-ID');
-        $project = Project::findOrFail($project_id);
         $task = $project->tasks()->onlyTrashed()->findOrFail($task_id);
         $task->forceDelete();
         return TaskResource::make($task)->additional(["message" => "task force deleted"]);

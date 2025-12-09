@@ -20,7 +20,7 @@ class Task extends Model
         'priority' => TaskPriority::class,
     ];
 
-    public function users(): BelongsToMany
+    public function assignees(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
     }

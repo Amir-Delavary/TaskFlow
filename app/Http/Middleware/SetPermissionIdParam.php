@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class SetPermissionID
+class SetPermissionIdParam
 {
     /**
      * Handle an incoming request.
@@ -16,15 +16,7 @@ class SetPermissionID
     public function handle(Request $request, Closure $next): Response
     {
         $user = auth()->user();
-        $project_id = $request->header('X-Project-Id') ?? null;
-        if(!$project_id)
-        {
-            $project_id = $request->route('project')->id ?? null;
-            if (!$project_id)
-            {
-                return response()->json(["message" => "No project id found"], Response::HTTP_NOT_FOUND);
-            }
-        }
+        $project_id = $request->route('project')->id ?? null;
         setPermissionsTeamId($project_id);
         $user->unsetRelation('roles')->unsetRelation('permissions');
         return $next($request);

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\SetPermissionID;
+use App\Http\Middleware\SetPermissionIdParam;
 use App\Http\Resources\Auth\UserResource;
 use App\Http\Resources\Project\ProjectResource;
 use App\Models\Project;
@@ -16,26 +16,24 @@ class ProjectMemberController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(SetPermissionID::class);
+        $this->middleware(SetPermissionIdParam::class);
     }
-    public function index(Request $request)
+    public function index(Project $project)
     {
         Gate::authorize('listMembers', Project::class);
-        $project_id = $request->header('X-Project-ID');
-        $project = Project::findOrFail($project_id);
         $members = $project->members;
         return UserResource::collection($members);
     }
-    public function show(Request $request, User $member)
+    public function show(Project $project, User $member)
     {
-        Gate::authorize('showMember', [Project::class, $member]);
+        Gate::authorize('showMember', [$project, $member]);
         return UserResource::make($member);
     }
-    public function destroy(Request $request, User $member)
+    public function destroy(Project $project, User $member)
     {
-        Gate::authorize('removeMember', [Project::class, $member]);
-        $project_id = $request->header('X-Project-ID');
-        $member->projects()->detach($project_id);
+        Gate::authorize('removeMember', [$project, $member]);
+        $member->projects()->detach($project);
+        $member->roles()->detach($member);
         return UserResource::make($member)->additional(["message" => "Member successfully removed"]);
     }
     public function referral(Project $project)

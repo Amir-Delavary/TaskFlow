@@ -29,10 +29,11 @@ class PermissionSeeder extends Seeder
             'viewAny member',
             'view member',
             'create member',
-            'update member',
             'delete member',
         ])->each(function ($permission) {Permission::create(['name' => $permission]);});
         collect([
+            'viewAny assignees',
+            'view assignees',
             'assign member',
             'unassign member',
         ])->each(function ($permission) {Permission::create(['name' => $permission]);});
@@ -52,6 +53,7 @@ class PermissionSeeder extends Seeder
         $admin->givePermissionTo(Permission::all());
         $members->givePermissionTo(['viewAny project', 'view project',
             'viewAny task','view task', 'done task',
+            'viewAny assignees', 'view assignees',
             'viewAny member', 'view member',]);
     }
 }

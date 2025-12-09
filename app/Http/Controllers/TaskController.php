@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\SetPermissionID;
+use App\Http\Middleware\SetPermissionIdHeader;
 use App\Http\Requests\Task\TaskRequest;
 use App\Http\Resources\Task\TaskResource;
 use App\Models\Project;
@@ -15,12 +15,12 @@ class TaskController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(SetPermissionID::class);
+        $this->middleware(SetPermissionIdHeader::class);
     }
     public function index(Request $request)
     {
-        $project_id = $request->header('X-Project-ID');
         Gate::authorize('index', Task::class);
+        $project_id = (int) getPermissionsTeamId();
         $project = Project::findOrFail($project_id);
         $tasks = $project->tasks->sortBy('completed');
         return TaskResource::collection($tasks);
@@ -28,7 +28,7 @@ class TaskController extends Controller
    public function store(TaskRequest $request)
     {
         Gate::authorize('create', Task::class);
-        $project_id = $request->header('X-Project-ID');
+        $project_id = (int) getPermissionsTeamId();
         $validated = array_merge(['project_id' => $project_id], $request->validated());
         $task = Task::create($validated);
         return TaskResource::make($task)->additional(["message" => "Task created successfully."]);
@@ -41,7 +41,8 @@ class TaskController extends Controller
     public function update(TaskRequest $request, Task $task)
     {
         Gate::authorize('update', $task);
-        $validated = $request->validated();
+        $project_id = (int) getPermissionsTeamId();
+        $validated = array_merge(['project_id' => $project_id], $request->validated());
         $task->update($validated);
         return TaskResource::make($task)->additional(["message" => "Task updated successfully."]);
     }
